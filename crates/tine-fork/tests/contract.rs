@@ -236,3 +236,31 @@ fn base_then_fork_at_another_path_is_healthy_and_hooks_are_idempotent() {
         tine.reap(&id).unwrap();
     }
 }
+
+#[test]
+fn agent_worktrees_are_left_out_of_base_and_forks() {
+    std::env::set_var("TINE_MIN_FREE_GB", "0");
+    let d = tempfile::tempdir().unwrap();
+    let tine = Tine::new(TineHome::new(d.path().join("home"))).unwrap();
+    let repo_dir = d.path().join("repo");
+    std::fs::create_dir_all(repo_dir.join(".claude/worktrees/old/src")).unwrap();
+    std::fs::create_dir_all(repo_dir.join(".claude/skills/s")).unwrap();
+    std::fs::write(repo_dir.join(".gitignore"), ".claude/worktrees/\n").unwrap();
+    std::fs::write(repo_dir.join("README.md"), "hi\n").unwrap();
+    std::fs::write(repo_dir.join(".claude/skills/s/SKILL.md"), "s\n").unwrap();
+    std::fs::write(repo_dir.join(".claude/worktrees/old/src/a.txt"), "x\n").unwrap();
+    git(&repo_dir, &["init", "-q", "-b", "main"]);
+    commit_all(&repo_dir);
+    let repo = tine.repo_add(&repo_dir, &RepoOpts::default()).unwrap();
+    let base = tine.base_refresh(&repo, &BaseOpts::default()).unwrap();
+    let fork = tine
+        .fork_new(&repo, "wt-test", &NewOpts::default())
+        .unwrap();
+    for root in [&base.base.path, &fork.fork.path] {
+        let root = Path::new(root);
+        assert!(!root.join(".claude/worktrees").exists(), "{root:?}");
+        assert!(root.join(".claude/skills/s/SKILL.md").exists(), "{root:?}");
+    }
+    // The user's own repo is untouched.
+    assert!(repo_dir.join(".claude/worktrees/old/src/a.txt").exists());
+}

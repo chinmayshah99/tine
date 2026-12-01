@@ -8,6 +8,10 @@ use tine_core::states::{BaseSource, BaseState};
 use tine_platform::LockMode;
 use tine_state::{BaseRow, RepoRow};
 
+/// Never copied into a base (so no fork has them): other agents' checkouts nested in the repo.
+/// Claude Code keeps its worktrees here; they are gitignored and can hold most of a repo's files.
+pub const AGENT_WORKTREE_DIRS: &[&str] = &[".claude/worktrees"];
+
 #[derive(Debug, Default, Clone)]
 pub struct BaseOpts {
     pub commit: Option<String>,
@@ -224,7 +228,9 @@ impl Tine {
         db.transition_base(id, BaseState::Pending, BaseState::Cloning, None)?;
         failpoint("base.cloning");
         match source {
-            BaseSource::Worktree => driver.materialize(repo_path, partial)?,
+            BaseSource::Worktree => {
+                tine_files::materialize_excluding(driver, repo_path, partial, AGENT_WORKTREE_DIRS)?
+            }
             BaseSource::Pristine => tine_git::clone_local(repo_path, partial)?,
         }
 

@@ -97,6 +97,50 @@ impl Driver for ApfsDriver {
     }
 }
 
+/// Like `driver.materialize`, but never copies the `exclude` paths (relative, `/`-separated).
+/// Only the directories leading to an excluded path are walked; every other entry is
+/// materialized whole, so on APFS this stays a handful of clonefile calls.
+pub fn materialize_excluding(
+    driver: &dyn Driver,
+    src: &Path,
+    dst: &Path,
+    exclude: &[&str],
+) -> Result<(), FilesError> {
+    if exclude.is_empty() {
+        return driver.materialize(src, dst);
+    }
+    if dst.exists() {
+        return Err(FilesError::DestExists(dst.into()));
+    }
+    std::fs::create_dir(dst).map_err(io_at(dst))?;
+    let perm = std::fs::metadata(src).map_err(io_at(src))?.permissions();
+    for entry in std::fs::read_dir(src).map_err(io_at(src))? {
+        let entry = entry.map_err(io_at(src))?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let mut inner = Vec::new();
+        let mut skip = false;
+        for e in exclude {
+            match e.split_once('/') {
+                None if *e == name => skip = true,
+                Some((head, rest)) if head == name && !rest.is_empty() => inner.push(rest),
+                _ => {}
+            }
+        }
+        let (from, to) = (entry.path(), dst.join(&*name));
+        let is_dir = entry.file_type().map_err(io_at(&from))?.is_dir();
+        if skip {
+            continue;
+        } else if !inner.is_empty() && is_dir {
+            materialize_excluding(driver, &from, &to, &inner)?;
+        } else {
+            driver.materialize(&from, &to)?;
+        }
+    }
+    std::fs::set_permissions(dst, perm).map_err(io_at(dst))?;
+    Ok(())
+}
+
 /// Portable fallback: walk and copy (symlinks preserved, permissions kept by fs::copy).
 pub struct CopyDriver;
 
