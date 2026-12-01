@@ -1,0 +1,16 @@
+[package]
+name = "tine-exec"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tine-core.workspace = true
+thiserror.workspace = true
+wait-timeout.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

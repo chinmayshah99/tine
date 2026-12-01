@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tine-token" content="__TINE_TOKEN__">
+<title>Tine</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1>tine</h1>
+  <select id="repo" aria-label="Repository"></select>
+  <span id="status" class="muted"></span>
+</header>
+<main>
+  <section>
+    <div class="row">
+      <h2>Forks</h2>
+      <form id="new-fork">
+        <input id="fork-name" placeholder="new-fork-name" pattern="[a-z][a-z0-9\-]{0,38}[a-z0-9]" required aria-label="Fork name">
+        <label><input type="checkbox" id="no-hooks"> skip hooks</label>
+        <button type="submit">Create</button>
+      </form>
+    </div>
+    <table id="forks"><thead><tr><th>Name</th><th>State</th><th>Driver</th><th>Branch</th><th>Age</th><th>Path</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+  <section class="two">
+    <div>
+      <div class="row"><h2>Bases</h2><button id="refresh-base">Refresh base</button></div>
+      <table id="bases"><thead><tr><th>Base</th><th>State</th><th>Commit</th><th>Driver</th><th>Forks</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div>
+      <h2>Adapter stack</h2>
+      <table id="stack"><thead><tr><th>Adapter</th><th>Layer</th><th>Root</th><th>Capabilities</th></tr></thead><tbody></tbody></table>
+      <p id="recipe" class="muted"></p>
+    </div>
+  </section>
+  <section>
+    <div class="row"><h2>Operations</h2><button id="gc">Run gc</button></div>
+    <table id="ops"><thead><tr><th>Kind</th><th>Target</th><th>State</th><th>Started</th><th>Error</th></tr></thead><tbody></tbody></table>
+    <pre id="log" hidden></pre>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

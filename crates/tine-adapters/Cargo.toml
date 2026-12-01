@@ -1,0 +1,20 @@
+[package]
+name = "tine-adapters"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tine-core.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+toml_edit = "0.22"
+glob.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "tine-ui"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tine-core.workspace = true
+tine-fork.workspace = true
+tine-adapters.workspace = true
+tine-state = { path = "../tine-state" }
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+hex.workspace = true
+anyhow.workspace = true
+
+[lints]
+workspace = true

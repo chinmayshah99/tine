@@ -1,0 +1,27 @@
+[package]
+name = "tine-fork"
+version.workspace = true
+edition.workspace = true
+
+[features]
+failpoints = []
+
+[dependencies]
+tine-core.workspace = true
+tine-platform.workspace = true
+tine-state.workspace = true
+tine-files.workspace = true
+tine-git.workspace = true
+tine-exec.workspace = true
+tine-adapters.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+glob.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

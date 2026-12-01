@@ -1,0 +1,17 @@
+[package]
+name = "tine-state"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tine-core.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

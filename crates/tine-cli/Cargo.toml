@@ -1,0 +1,29 @@
+[package]
+name = "tine-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "tine"
+path = "src/main.rs"
+
+[dependencies]
+tine-core.workspace = true
+tine-fork.workspace = true
+tine-state = { path = "../tine-state" }
+tine-adapters.workspace = true
+tine-ui.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+tempfile.workspace = true
+reqwest.workspace = true
+
+[lints]
+workspace = true

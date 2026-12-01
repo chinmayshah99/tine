@@ -1,0 +1,14 @@
+[package]
+name = "tine-platform"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fs4.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

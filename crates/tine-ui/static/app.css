@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; --fg:#1d1d1f; --muted:#6e6e73; --bg:#fbfbfd; --line:#e3e3e8; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --busy:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6e6e9; --muted:#9b9ba1; --bg:#151517; --line:#2c2c30; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --busy:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.45 -apple-system, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+header { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); }
+h1 { font-size:18px; margin:0; letter-spacing:.5px; }
+h2 { font-size:14px; margin:0; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+main { padding:16px 24px; display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
+section { min-width:0; }
+select { max-width:min(70vw, 720px); text-overflow:ellipsis; }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; }
+@media (max-width: 900px) { .two { grid-template-columns:1fr; } }
+.row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-weight:500; color:var(--muted); font-size:12px; }
+td.path { font-family: ui-monospace, Menlo, monospace; font-size:12px; overflow-wrap:anywhere; }
+table { table-layout:auto; }
+.badge, td:nth-child(5) { white-space:nowrap; }
+.muted { color:var(--muted); }
+.badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; border:1px solid currentColor; }
+.Ready { color:var(--ok); } .Broken, .Failed { color:var(--bad); } .Retired, .Deleting, .Trashed { color:var(--muted); }
+.Pending, .Cloning, .Branching, .Scrubbing, .Hooking, .Preparing, .Warming, .Sealing, .Running { color:var(--busy); }
+.Succeeded { color:var(--ok); } .Abandoned, .Cancelled { color:var(--warn); }
+button { font:inherit; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; cursor:pointer; }
+button:hover { border-color:var(--muted); }
+input, select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; }
+form { display:flex; gap:8px; align-items:center; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:rgba(127,127,127,.08); padding:12px; border-radius:6px; max-height:320px; overflow:auto; font-size:12px; }
+tr.clickable { cursor:pointer; }

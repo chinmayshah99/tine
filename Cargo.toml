@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+tine-core = { path = "crates/tine-core" }
+tine-platform = { path = "crates/tine-platform" }
+tine-state = { path = "crates/tine-state" }
+tine-files = { path = "crates/tine-files" }
+tine-git = { path = "crates/tine-git" }
+tine-exec = { path = "crates/tine-exec" }
+tine-adapters = { path = "crates/tine-adapters" }
+tine-fork = { path = "crates/tine-fork" }
+tine-ui = { path = "crates/tine-ui" }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+uuid = { version = "1", features = ["v7", "serde"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+fs4 = "0.12"
+libc = "0.2"
+sha2 = "0.10"
+hex = "0.4"
+glob = "0.3"
+walkdir = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+wait-timeout = "0.2"
+tempfile = "3"
+assert_cmd = "2"
+predicates = "3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "blocking"] }
+rand = "0.8"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+debug = 1
