@@ -247,7 +247,9 @@ impl Tine {
             &base.commit_sha,
         ])?;
         if source == BaseSource::Worktree {
-            g.run(&["clean", "-q", "-fd", "-e", ".tine"])?;
+            // tine.toml is the user's tine config and often never committed: keep it, so the
+            // base and its forks resolve adapters with the same ignores and pins as the repo.
+            g.run(&["clean", "-q", "-fd", "-e", ".tine", "-e", "/tine.toml"])?;
         }
         for (k, v) in [
             ("core.trustctime", "false"),

@@ -3,12 +3,14 @@
 mod go;
 mod js;
 mod py;
+mod swift;
 
 use crate::Facet;
 
 pub use go::{GoMod, GoToolchain};
 pub use js::{Next, Node, Npm, Pnpm};
 pub use py::{Pip, Python, Uv};
+pub use swift::{SwiftPm, SwiftToolchain};
 
 /// The static registry. Adding a facet = adding a type and one line here.
 pub fn registry() -> &'static [&'static dyn Facet] {
@@ -22,6 +24,8 @@ pub fn registry() -> &'static [&'static dyn Facet] {
         &Next,
         &GoToolchain,
         &GoMod,
+        &SwiftToolchain,
+        &SwiftPm,
     ];
     R
 }

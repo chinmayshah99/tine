@@ -44,6 +44,12 @@ const CASES: &[Case] = &[
         lockfile: Some("go.mod"),
     },
     Case {
+        fixture: "swift-spm",
+        facets: &["swift.toolchain@.", "swift.spm@."],
+        tools: &["swift"],
+        lockfile: Some("Package.swift"),
+    },
+    Case {
         fixture: "mixed-monorepo",
         facets: &[
             "go.toolchain@api",
@@ -263,4 +269,63 @@ fn agent_worktrees_are_left_out_of_base_and_forks() {
     }
     // The user's own repo is untouched.
     assert!(repo_dir.join(".claude/worktrees/old/src/a.txt").exists());
+}
+
+#[test]
+fn swift_fork_of_a_built_base_builds() {
+    if !have("swift") {
+        assert!(
+            std::env::var("TINE_REQUIRE_TOOLS").as_deref() != Ok("1"),
+            "swift missing"
+        );
+        eprintln!("skip: swift not installed");
+        return;
+    }
+    std::env::set_var("TINE_MIN_FREE_GB", "0");
+    let d = tempfile::tempdir().unwrap();
+    let tine = Tine::new(TineHome::new(d.path().join("home"))).unwrap();
+    let repo_dir = repo_from("swift-spm", d.path());
+    let build = |dir: &Path| {
+        std::process::Command::new("swift")
+            .arg("build")
+            .current_dir(dir)
+            .output()
+            .unwrap()
+    };
+    // The user's tree has a finished build; its module cache records the user's path.
+    assert!(build(&repo_dir).status.success());
+    let repo = tine.repo_add(&repo_dir, &RepoOpts::default()).unwrap();
+    tine.base_refresh(&repo, &BaseOpts::default()).unwrap();
+    let fork = tine
+        .fork_new(&repo, "swift-build", &NewOpts::default())
+        .unwrap();
+    let o = build(Path::new(&fork.fork.path));
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+}
+
+#[test]
+fn untracked_tine_toml_reaches_base_and_forks() {
+    std::env::set_var("TINE_MIN_FREE_GB", "0");
+    let d = tempfile::tempdir().unwrap();
+    let tine = Tine::new(TineHome::new(d.path().join("home"))).unwrap();
+    let repo_dir = d.path().join("repo");
+    std::fs::create_dir_all(repo_dir.join("broken")).unwrap();
+    std::fs::write(repo_dir.join("README.md"), "hi\n").unwrap();
+    // A project whose lockfile fails preflight; the uncommitted tine.toml ignores it.
+    std::fs::write(repo_dir.join("broken/package.json"), "{}\n").unwrap();
+    std::fs::write(repo_dir.join("broken/package-lock.json"), "{}\n").unwrap();
+    std::fs::write(repo_dir.join("broken/pnpm-lock.yaml"), "\n").unwrap();
+    git(&repo_dir, &["init", "-q", "-b", "main"]);
+    commit_all(&repo_dir);
+    let toml = "[adapters]\nignore = [\"broken/**\"]\n";
+    std::fs::write(repo_dir.join("tine.toml"), toml).unwrap();
+    let repo = tine.repo_add(&repo_dir, &RepoOpts::default()).unwrap();
+    let base = tine.base_refresh(&repo, &BaseOpts::default()).unwrap();
+    let fork = tine
+        .fork_new(&repo, "toml-check", &NewOpts::default())
+        .unwrap();
+    for root in [&base.base.path, &fork.fork.path] {
+        let got = std::fs::read_to_string(Path::new(root).join("tine.toml")).unwrap();
+        assert_eq!(got, toml, "{root}");
+    }
 }
